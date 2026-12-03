@@ -103,6 +103,7 @@ Phases P0 (données), P1 (moteur) et P2 (interface jouable) terminées. P3 en gr
 | Partie en ligne de commande | `scripts/play.ts` (`npm run play`) | fait |
 | Tests du moteur | `tests/rules/`, `tests/scenarios/` | 56 tests |
 | Déploiement | `.github/workflows/deploy.yml` | fait (GitHub Actions, voir `docs/DEPLOY.md`) |
+| Hors connexion (v0.70) | `pwa/sw.js`, `offlinePlugin` dans `vite.config.ts`, `src/ui/common/offline.ts` | fait : service worker qui garde tous les fichiers publiés (liste écrite au build), page servie depuis l'appareil sans réseau ; voir `docs/DEPLOY.md` |
 | Royaumes et sauvegarde (IndexedDB, Dexie) | `src/persistence/` | fait : créer, continuer, renommer, dupliquer, recommencer avant #23, supprimer ; autosave après chaque action |
 | Interface de jeu (P2) | `src/ui/kingdoms`, `src/ui/game` | fait : plateau paysage et portrait, feuille d'actions, inspection, décisions, confirmations, journal, fin de partie |
 | Export/import, points de sauvegarde, PWA | | non commencé (P3 et P5) |

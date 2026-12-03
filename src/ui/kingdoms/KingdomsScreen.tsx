@@ -5,6 +5,7 @@ import { formatPlayTime, KINGDOM_EMOJIS, newKingdomId, randomKingdomName, summar
 import { Dialog } from "../common/Dialog";
 import { IconText } from "../common/IconText";
 import { APP_VERSION } from "../../version";
+import { useOfflineState } from "../common/offline";
 import { BugButton } from "../common/BugButton";
 import { CardsIcon, CopyIcon, EditIcon, ImportIcon, PlayIcon, PlusIcon, RestartIcon, TrashIcon, TrophyIcon } from "../common/UiIcons";
 import { importKingdom } from "../../persistence/backup";
@@ -128,6 +129,7 @@ function RenameDialog({ kingdom, onDone }: { kingdom: Kingdom; onDone: () => voi
 type Menu = { kind: "rename" | "delete" | "restart"; kingdom: Kingdom };
 
 export function KingdomsScreen({ catalog }: { catalog: Catalog }) {
+  const offline = useOfflineState();
   const [kingdoms, setKingdoms] = useState<Kingdom[] | null>(null);
   const [creating, setCreating] = useState(false);
   const [scores, setScores] = useState<Kingdom | null>(null);
@@ -236,6 +238,8 @@ export function KingdomsScreen({ catalog }: { catalog: Catalog }) {
         <a href="https://github.com/valentindrouet-dev/KLeg_Fantasy/blob/claude/sharp-curie-b9evuk/CHANGELOG.md" target="_blank" rel="noreferrer">
           nouveautés
         </a>
+        {offline === "ready" && <> · ✓ Jouable hors connexion</>}
+        {offline === "downloading" && <> · Téléchargement pour jouer hors connexion…</>}
       </footer>
 
       {importError && (

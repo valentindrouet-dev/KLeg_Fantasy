@@ -3,6 +3,14 @@
 Chaque mise à jour publiée change de version (`package.json`, affichée dans l'appli en bas de l'écran « Mes royaumes »
 et dans la barre de la partie). Convention : `0.5.0` s'affiche **v0.05** ; un correctif `0.5.1` s'affiche **v0.05.1**.
 
+## v0.70 (3 décembre 2026)
+
+- **Jouable hors connexion** sur iPad et iPhone (et ailleurs). À la première ouverture avec du réseau, l'appli garde sur l'appareil tout ce qu'il faut pour jouer : le code, les images de toutes les cartes et les icônes (environ 25 Mo). Ensuite elle s'ouvre et se joue sans réseau.
+  - En bas de « Mes royaumes » : « Téléchargement pour jouer hors connexion… », puis « ✓ Jouable hors connexion » quand tout est gardé.
+  - Avec du réseau, l'appli vérifie toujours s'il existe une nouvelle version ; la nouvelle version est gardée à son tour pour le hors connexion.
+  - Rien ne change dans le jeu ni dans les royaumes, qui restent enregistrés sur l'appareil comme avant.
+  - Sur iPhone et iPad, l'appli ajoutée à l'écran d'accueil et Safari ont chacun leur copie : ouvrir une fois avec du réseau celle qu'on utilise.
+
 ## v0.69.2 (15 octobre 2026)
 
 - La rangée des cartes permanentes, en haut, défile enfin au doigt de gauche à droite, même en commençant le geste sur une carte. Avant, le glissé était pris pour le geste « rayer la carte » (halo rouge) et la rangée ne bougeait pas.
