@@ -269,8 +269,8 @@ export const ADVENTURE_EFFECTS: Record<string, () => EffectImpl> = {
       },
     }),
   // Trading With Pixies (passif : à volonté).
-  "Spend any number of resources, except {sword}, to mark 1 {mark} for every 7 resources spent. When complete, {flip}.": () =>
-    effect({
+  "Spend any number of resources, except {sword}, to mark 1 {mark} for every 7 resources spent. When complete, {flip}.": () => ({
+    ...effect({
       usable: (d, card) => hasFreeBox(d, card) && pixiesPay(d).length === 7,
       run: (d, card) => {
         const cost = pixiesPay(d);
@@ -279,23 +279,28 @@ export const ADVENTURE_EFFECTS: Record<string, () => EffectImpl> = {
         markThen(d, card, "flip");
       },
     }),
+    spendsAny: true,
+  }),
   // Fountain of Youth (passif).
   "Discard 2 persons and spend 3 resources of the same kind to mark 1 {mark}. When complete, {flip}.": () => {
     const kinds = (d: Draft) => d.catalog.resources.filter((r) => (d.s.resources[r] ?? 0) >= 3);
-    return effect({
-      usable: (d, card) => hasFreeBox(d, card) && countPersons(d.catalog, d.s, persons(d, card)) >= 2 && kinds(d).length > 0,
-      ask: steps(
-        (d, card) => askPersons("2 personnes à défausser", persons(d, card), 2, (id) => personWeight(d.catalog, d.s, id)),
-        (d) => askOption("Quelles ressources dépenser ?", kinds(d).map((r) => iconText([r, r, r]))),
-      ),
-      run: (d, card, a) => {
-        const r = kinds(d)[Math.max(0, optionOf(a[1]))];
-        if (!r) return;
-        discardCards(d, cardsOf(a[0]));
-        payD(d, [r, r, r]);
-        markThen(d, card, "flip");
-      },
-    });
+    return {
+      ...effect({
+        usable: (d, card) => hasFreeBox(d, card) && countPersons(d.catalog, d.s, persons(d, card)) >= 2 && kinds(d).length > 0,
+        ask: steps(
+          (d, card) => askPersons("2 personnes à défausser", persons(d, card), 2, (id) => personWeight(d.catalog, d.s, id)),
+          (d) => askOption("Quelles ressources dépenser ?", kinds(d).map((r) => iconText([r, r, r]))),
+        ),
+        run: (d, card, a) => {
+          const r = kinds(d)[Math.max(0, optionOf(a[1]))];
+          if (!r) return;
+          discardCards(d, cardsOf(a[0]));
+          payD(d, [r, r, r]);
+          markThen(d, card, "flip");
+        },
+      }),
+      spendsAny: true,
+    };
   },
   // Jack-in-Irons : le combattre (passif) ou le piéger ({time}, au choix du bois ou de la pierre).
   "Spend {sword}{sword}{sword} to fight him (mark 1 red {mark}).": () =>
@@ -458,24 +463,27 @@ export const ADVENTURE_EFFECTS: Record<string, () => EffectImpl> = {
   // Eustace the Mercenary Monk.
   "Spend up to 3 resources to gain that many {sword}.": () => {
     const held = (d: Draft) => d.catalog.resources.filter((r) => r !== "sword").reduce((n, r) => n + (d.s.resources[r] ?? 0), 0);
-    return effect({
-      usable: (d) => held(d) > 0,
-      ask: steps(
-        (d) => askOption("Combien de ressources ?", Array.from({ length: Math.min(3, held(d)) }, (_, i) => `${i + 1}`)),
-        (d, _card, a) =>
-          askResources(
-            "Ressources dépensées",
-            d.catalog.resources.filter((r) => r !== "sword" && (d.s.resources[r] ?? 0) > 0),
-            optionOf(a[0]) + 1,
-          ),
-      ),
-      run: (d, _card, a) => {
-        const spend = resourcesOf(a[1]);
-        if (!canPayD(d, spend)) return;
-        payD(d, spend);
-        effectGain(d, spend.map((): ResourceId => "sword"));
-      },
-    });
+    return {
+      ...effect({
+        usable: (d) => held(d) > 0,
+        ask: steps(
+          (d) => askOption("Combien de ressources ?", Array.from({ length: Math.min(3, held(d)) }, (_, i) => `${i + 1}`)),
+          (d, _card, a) =>
+            askResources(
+              "Ressources dépensées",
+              d.catalog.resources.filter((r) => r !== "sword" && (d.s.resources[r] ?? 0) > 0),
+              optionOf(a[0]) + 1,
+            ),
+        ),
+        run: (d, _card, a) => {
+          const spend = resourcesOf(a[1]);
+          if (!canPayD(d, spend)) return;
+          payD(d, spend);
+          effectGain(d, spend.map((): ResourceId => "sword"));
+        },
+      }),
+      spendsAny: true,
+    };
   },
   // Ship Wreck : 1 ou 2 cases au choix ; complète, l'épave est détruite.
   "Mark 1-2 {mark}. When complete, {destroy}.": () => {

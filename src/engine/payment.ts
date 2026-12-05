@@ -57,7 +57,7 @@ export function actionCost(catalog: Catalog, s: GameState, a: Action): readonly 
   }
   if (a.type === "useEffect") {
     const impl = usableEffects(catalog, s, a.card).find((e) => e.effect.id === a.effect)?.impl;
-    return impl?.costOf?.({ catalog, s }, a.card, { targets: a.targets, option: a.option }) ?? impl?.cost ?? null;
+    return impl?.costOf?.({ catalog, s }, a.card, { targets: a.targets, option: a.option }) ?? impl?.cost ?? (impl?.spendsAny ? [] : null);
   }
   return null;
 }
@@ -208,9 +208,11 @@ export function candidateActions(catalog: Catalog, s: GameState, card: InstanceI
  */
 export function paymentCandidates(catalog: Catalog, s: GameState, action: Action, engaged: readonly InstanceId[]): InstanceId[] {
   const actionCostIcons = actionCost(catalog, s, action);
-  if (!actionCostIcons?.length) return [];
+  // Dépense au choix (Trading With Pixies) : toute carte qui produit peut aider.
+  const anyResource = action.type === "useEffect" && usableEffects(catalog, s, action.card).find((e) => e.effect.id === action.effect)?.impl.spendsAny === true;
+  if (!actionCostIcons?.length && !anyResource) return [];
   // La dépense des échanges engagés (Bazaar : 1 {coin}) fait partie de ce qu'il faut payer (demande du 2026-10-04).
-  const cost = [...actionCostIcons, ...engaged.filter((id) => s.zones.play.includes(id)).flatMap((id) => gainEffectOf(catalog, s, id)?.cost ?? [])];
+  const cost = [...(actionCostIcons ?? []), ...engaged.filter((id) => s.zones.play.includes(id)).flatMap((id) => gainEffectOf(catalog, s, id)?.cost ?? [])];
   const excluded = new Set<InstanceId>([
     ...engaged,
     ...("card" in action ? [action.card] : []),
@@ -218,7 +220,7 @@ export function paymentCandidates(catalog: Catalog, s: GameState, action: Action
     ...("discard" in action ? action.discard : []),
   ]);
   return s.zones.play.filter(
-    (id) => !excluded.has(id) && sourceGroups(catalog, s, id).some((g) => g.options.some((o) => o.some((r) => cost.includes(r)))),
+    (id) => !excluded.has(id) && sourceGroups(catalog, s, id).some((g) => g.options.some((o) => o.some((r) => anyResource || cost.includes(r)))),
   );
 }
 

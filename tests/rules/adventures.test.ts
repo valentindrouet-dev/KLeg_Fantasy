@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cardId } from "../../src/data/schema";
-import { applyAction, cardFame, getLegalActions, productionGroups, type Action, type GameState, type InstanceId } from "../../src/engine";
+import { applyAction, candidateActions, cardFame, getLegalActions, paymentCandidates, planWithEngaged, productionGroups, type Action, type GameState, type InstanceId } from "../../src/engine";
 import { loadCatalog } from "../helpers/catalog";
 import { arrange, fk, legal, run } from "../helpers/game";
 
@@ -251,6 +251,22 @@ describe("extension Adventures", async () => {
     s = pick(s, fk(4));
     expect(s.zones.destroyed).toContain(adv(21));
     expect(cardFame(catalog, s, adv(2))).toBe(5);
+  });
+
+  it("Trading With Pixies : se paie avec les cartes engagées, sans ressources gagnées avant", () => {
+    const s = place(withAdv(arrange(catalog, { play: [1, 2, 3, 4, 5, 6, 9, 12], deck: [7, 8] })), "permanent", 7);
+    const action: Action = { type: "useEffect", card: adv(7), effect: "e1", targets: [], option: null };
+    // Aucune ressource : l'effet n'est pas jouable tel quel, mais il est proposé sur la carte.
+    expect(legal(catalog, s).some((a) => a.type === "useEffect" && a.card === adv(7))).toBe(false);
+    expect(candidateActions(catalog, s, adv(7))).toContainEqual(action);
+    // Toute carte qui produit peut aider à payer ; 8 cartes à {coin} engagées : 7 produisent, puis l'effet.
+    expect(paymentCandidates(catalog, s, action, [])).toHaveLength(8);
+    const engaged = [1, 2, 3, 4, 5, 6, 9, 12].map(fk);
+    const plan = planWithEngaged(catalog, s, action, engaged);
+    expect(plan?.filter((a) => a.type === "produce")).toHaveLength(7);
+    const after = run(catalog, s, ...(plan ?? []));
+    expect(after.cards[adv(7)]?.checkedBoxes).toEqual(["1/c1"]);
+    expect(after.resources.coin ?? 0).toBe(0);
   });
 
   it("Hamelin : défaussée dès qu'une carte négative est en jeu", () => {

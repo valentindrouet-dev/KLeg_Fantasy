@@ -211,6 +211,11 @@ export type EffectImpl = {
    * possibles, un par paramètre `option`. La carte s'engage alors comme une carte de production.
    */
   gains?: (d: Draft) => ResourceId[][];
+  /**
+   * Dépense des ressources au choix, sans coût fixe (Trading With Pixies, Fountain of Youth, Eustace) : elle se paie
+   * aussi avec les cartes engagées, qui produisent d'abord, comme pour un coût ordinaire.
+   */
+  spendsAny?: boolean;
   /** Libellés des paramètres `option` (« Choose one » de Merchants), pour le menu de choix. */
   labels?: (d: Draft, card: InstanceId) => string[];
   /** Questions au joueur, une à la fois, avant tout paiement ; null quand tout est choisi (réponses dans p.answers). */

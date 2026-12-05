@@ -3,6 +3,11 @@
 Chaque mise à jour publiée change de version (`package.json`, affichée dans l'appli en bas de l'écran « Mes royaumes »
 et dans la barre de la partie). Convention : `0.5.0` s'affiche **v0.05** ; un correctif `0.5.1` s'affiche **v0.05.1**.
 
+## v0.70.1 (5 décembre 2026)
+
+- Correctif : **Trading With Pixies** ne se payait qu'avec des ressources déjà gagnées. Les cartes engagées (sélectionnées avant de toucher la carte) étaient ignorées et l'effet ne se lançait pas. Elles produisent maintenant d'abord, puis les 7 ressources (sauf {sword}) sont dépensées. Toucher Pixies sans assez de ressources propose aussi de toucher les cartes qui paient.
+- Même correctif pour Fountain of Youth (« 3 ressources du même type ») et Eustace the Mercenary Monk (« jusqu'à 3 ressources »).
+
 ## v0.70 (3 décembre 2026)
 
 - **Jouable hors connexion** sur iPad et iPhone (et ailleurs). À la première ouverture avec du réseau, l'appli garde sur l'appareil tout ce qu'il faut pour jouer : le code, les images de toutes les cartes et les icônes (environ 25 Mo). Ensuite elle s'ouvre et se joue sans réseau.
